@@ -92,8 +92,10 @@ function setCourse(course) {
   const L = {}, Q = {}, A = {};
   lessons.forEach(l => { L[l.id] = l; l.steps.forEach(s => { if (s.t === 'choice' || s.t === 'casus') Q[s.id] = Object.assign({ lesson: l.id, lessonTitle: l.title }, s); }); });
   course.articles.forEach(a => { A[a.num] = a; });
-  C = { course, lessons, L, Q, A };
+  C = { course, lessons, L, Q, A, J: course.jurisdiction || null };
 }
+const artLabel = k => { const a = C.A[k]; return a && a.short ? a.short : 'ст. ' + k; };
+const artNo = a => a.no || a.num;
 async function loadCourse() {
   let bundled = null;
   try { const r = await fetch('course.json'); if (r.ok) bundled = await r.json(); } catch (e) { /* офлайн без кэша */ }
@@ -146,8 +148,15 @@ function askQuestion(q, picked) {
   return `${HEAD()}\nУрок «${q.lessonTitle}».\n${q.scenario ? 'Ситуация: ' + q.scenario + '\n' : ''}Вопрос: ${q.q}\nВарианты: ${q.options.map((o, i) => `${i + 1}) ${o}`).join('; ')}.\n${picked != null ? 'Мой ответ: ' + q.options[picked] + '.\n' : ''}В приложении верным считается: ${q.options[q.answer]}. Объяснение в приложении: ${q.why}\n${TAIL}`;
 }
 const askLesson = l => `${HEAD()}\nУрок «${l.title}». Цель урока: ${l.goal}\nКакие вопросы по этой теме чаще всего вызывают затруднения у новичков и как их проверить на практике?\n${TAIL}`;
-const askArticle = a => `${HEAD()}\nСтатья ${a.num} УК РФ «${a.title}». Покажи действующий текст статьи, разложи её по четырём элементам состава и объясни, как её применяют на практике в оперативной работе.\n${TAIL}`;
-const askUpdate = () => `${HEAD()}\nПроверь, не менялись ли с ${C.course.lawCheckedAt} статьи УК РФ, которые есть в моём курсе: ${C.course.articles.map(a => 'ст. ' + a.num).join(', ')}. Если менялись — перечисли, что именно, и что нужно поправить в курсе. Отдельно сверь пункты, которые в приложении помечены «требует сверки».`;
+const askArticle = a => a.code
+  ? `${HEAD()}\nСтатья ${artNo(a)} ${a.code} «${a.title}». Покажи действующий текст, разбери по частям и объясни, как это применяют на практике в оперативной работе.\n${TAIL}`
+  : `${HEAD()}\nСтатья ${a.num} УК РФ «${a.title}». Покажи действующий текст статьи, разложи её по четырём элементам состава и объясни, как её применяют на практике в оперативной работе.\n${TAIL}`;
+const askJur = () => {
+  const J = C.J, fmt = it => it.n + (it.part ? ' (' + it.part + ')' : '');
+  const direct = J.direct.flatMap(g => g.items).map(fmt).join(', ');
+  return `${HEAD()}\nПроверь по действующей редакции ст. 151 УПК РФ перечни подследственности следователей ФСБ и скажи, какие статьи или части в них изменились (приведи подтверждающий текст). В приложении (${J.edition}) записано так.\nП. 2 ч. 2 (прямая): ${direct}.\nЧ. 4 (по лицу): ${J.person.items.map(fmt).join(', ')}.\nЧ. 5 (альтернативная): ${J.alt.list}.\n${TAIL}`;
+};
+const askUpdate = () => `${HEAD()}\nПроверь, не менялись ли с ${C.course.lawCheckedAt} статьи, которые есть в моём курсе: ${C.course.articles.map(a => a.short || ('ст. ' + a.num + ' УК')).join(', ')}. Если менялись — перечисли, что именно, и что нужно поправить в курсе. Отдельно сверь пункты, которые в приложении помечены «требует сверки».`;
 function openAsk(title, text) {
   sheet(close => {
     const ta = h('textarea', { readonly: true }, text);
@@ -239,7 +248,7 @@ function viewCourse() {
         h('div', { class: 'num' }, isDone ? '✓' : String(i + 1)),
         h('div', { class: 'grow' }, h('div', { class: 't' }, l.title),
           h('span', { class: 'pill' }, `${l.minutes} мин`),
-          l.articles.map(n => h('span', { class: 'pill' }, 'ст. ' + n)),
+          l.articles.map(n => h('span', { class: 'pill' }, artLabel(n))),
           p ? h('span', { class: 'pill ' + (p.done ? 'ok' : 'part') }, `лучший результат ${Math.round(p.best * 100)}%`) : null)));
     });
   });
@@ -361,25 +370,65 @@ function viewRef() {
     if (refTab === 'art') {
       const arr = C.course.articles.filter(a => !q || (a.num + ' ' + a.title + ' ' + a.plain + ' ' + a.parts.map(p => p.text).join(' ')).toLowerCase().includes(q) || ('ст ' + a.num).includes(q));
       arr.forEach(a => list.append(h('button', { class: 'card tap art row', style: 'margin-top:10px', on: { click: () => go('#/ref/' + a.num) } },
-        h('div', { class: 'no' }, a.num), h('div', { class: 'grow' }, h('div', { style: 'font-weight:600' }, a.title), h('div', { class: 'muted small' }, a.plain.slice(0, 90) + (a.plain.length > 90 ? '…' : ''))), S.bookmarks.includes(a.num) ? h('span', { class: 'chip amber' }, '★') : null)));
+        h('div', { class: 'no' }, artNo(a), a.code ? h('small', null, 'УПК') : null), h('div', { class: 'grow' }, h('div', { style: 'font-weight:600' }, a.title), h('div', { class: 'muted small' }, a.plain.slice(0, 90) + (a.plain.length > 90 ? '…' : ''))), S.bookmarks.includes(a.num) ? h('span', { class: 'chip amber' }, '★') : null)));
       if (!arr.length) list.append(h('p', { class: 'muted', style: 'margin-top:14px' }, 'Ничего не найдено. Попробуйте номер статьи или слово из названия.'));
+    } else if (refTab === 'jur') {
+      drawJur(list, q);
     } else {
       const arr = C.course.glossary.filter(g => !q || (g.term + ' ' + g.def).toLowerCase().includes(q));
-      arr.forEach(g => list.append(h('div', { class: 'card', style: 'margin-top:10px' }, h('h3', null, g.term), h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:15px' }, g.def), g.art ? h('a', { class: 'pill', href: '#/ref/' + g.art, style: 'text-decoration:none' }, 'ст. ' + g.art) : null)));
+      arr.forEach(g => list.append(h('div', { class: 'card', style: 'margin-top:10px' }, h('h3', null, g.term), h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:15px' }, g.def), g.art ? h('a', { class: 'pill', href: '#/ref/' + g.art, style: 'text-decoration:none' }, artLabel(g.art)) : null)));
       if (!arr.length) list.append(h('p', { class: 'muted', style: 'margin-top:14px' }, 'Ничего не найдено.'));
     }
   };
   const inp = h('input', { class: 'search', type: 'search', placeholder: 'Номер статьи или слово', value: refQ, 'aria-label': 'Поиск' });
   inp.addEventListener('input', () => { refQ = inp.value; draw(); });
-  const seg = h('div', { class: 'seg' }, [['art', 'Статьи'], ['term', 'Термины']].map(([k, t]) => h('button', { class: refTab === k ? 'on' : '', on: { click: () => { refTab = k; render(); } } }, t)));
+  const seg = h('div', { class: 'seg' }, [['art', 'Статьи'], ['jur', 'Подследств.'], ['term', 'Термины']].map(([k, t]) => h('button', { class: refTab === k ? 'on' : '', on: { click: () => { refTab = k; render(); } } }, t)));
   draw();
   return h('div', null, h('div', { class: 'top' }, h('h1', { class: 'grow' }, 'Справочник')), inp, seg, list,
     h('p', { class: 'muted small', style: 'margin-top:18px' }, 'Редакция: ' + C.course.lawEdition + '.'));
 }
+
+/* ---------- справочник: подследственность ФСБ ---------- */
+const ART_RANGE = /^\d+(?:\.\d+)?$/;
+function jurLink(n, extra) {
+  const has = ART_RANGE.test(n) && C.A[n];
+  return has ? h('a', { class: 'pill link', href: '#/ref/' + n }, extra) : h('span', { class: 'pill' }, extra);
+}
+function drawJur(list, q) {
+  const J = C.J;
+  if (!J) { list.append(h('p', { class: 'muted' }, 'В этой версии курса данных о подследственности нет.')); return; }
+  const hit = (...t) => !q || t.join(' ').toLowerCase().includes(q) || ('ст ' + t[0]).toLowerCase().includes(q);
+  list.append(h('div', { class: 'card jur-note', style: 'margin-top:10px' }, h('div', { class: 'label' }, 'Источник: ' + J.source), h('p', { class: 'muted small', style: 'margin:6px 0 0' }, J.edition),
+    h('div', { style: 'margin-top:10px' }, askBtn('Проверить перечни', askJur, 'btn sm'))));
+  const sec = (title, sub) => { list.append(h('h3', { style: 'margin:18px 0 4px' }, title)); if (sub) list.append(h('p', { class: 'muted small', style: 'margin:0 0 4px' }, sub)); };
+  const row = it => h('div', { class: 'jrow' }, h('div', { class: 'jn' }, it.n, it.part ? h('small', null, it.part) : null), h('div', { class: 'grow' }, it.t),
+    ART_RANGE.test(it.n) && C.A[it.n] ? h('a', { class: 'pill link', href: '#/ref/' + it.n, 'aria-label': 'Открыть статью ' + it.n }, 'есть в курсе') : null);
+  let shown = 0;
+  sec('Прямая подследственность ФСБ', 'п. 2 ч. 2 ст. 151 УПК');
+  J.direct.forEach(g => {
+    const items = g.items.filter(it => hit(it.n, it.t, g.group, it.part || ''));
+    if (!items.length) return;
+    shown += items.length;
+    list.append(h('div', { class: 'card jgroup' }, h('div', { class: 'label' }, g.group), items.map(row)));
+  });
+  const P = J.person, pItems = P.items.filter(it => hit(it.n, it.t, 'по лицу'));
+  if (pItems.length || (!q)) {
+    sec(P.title); list.append(h('p', { class: 'muted small', style: 'margin:0 0 8px' }, P.text));
+    if (pItems.length) { shown += pItems.length; list.append(h('div', { class: 'card jgroup' }, pItems.map(row))); }
+  }
+  const Al = J.alt, aItems = Al.list.split(';').map(x => x.trim()).filter(Boolean).filter(x => hit(x, 'альтернативная'));
+  if (aItems.length || !q) {
+    sec(Al.title); list.append(h('p', { class: 'muted small', style: 'margin:0 0 8px' }, Al.text));
+    shown += aItems.length;
+    list.append(h('div', { class: 'card' }, h('div', { class: 'chips' }, aItems.map(x => { const n = x.split(' ')[0]; return jurLink(n, x); })), h('p', { class: 'muted small', style: 'margin:10px 0 0' }, Al.hint)));
+  }
+  if (!q) { sec('Связанные дела (ч. 6–7)'); list.append(h('p', { class: 'muted small' }, J.link)); }
+  if (q && !shown) list.append(h('p', { class: 'muted', style: 'margin-top:14px' }, 'Ничего не найдено. Попробуйте номер статьи (например, 275) или слово из названия.'));
+}
 function viewArticle(num) {
   const a = C.A[num]; if (!a) return notFound();
   const bm = S.bookmarks.includes(num);
-  return h('div', null, topBar('Статья ' + a.num, '#/ref'),
+  return h('div', null, topBar('Статья ' + artNo(a) + (a.code ? ' ' + a.code : ''), '#/ref'),
     h('h1', { style: 'margin-bottom:14px' }, a.title),
     h('div', { class: 'card' }, h('div', { class: 'label' }, 'Простыми словами'), h('p', { style: 'margin:0' }, a.plain)),
     h('div', { class: 'sp' }),
@@ -388,10 +437,10 @@ function viewArticle(num) {
       h('div', { class: 'tx' }, p.text), p.hint ? h('div', { class: 'muted small', style: 'margin-top:6px' }, p.hint) : null); }),
     h('div', { class: 'stack', style: 'margin-top:16px' },
       a.lesson ? h('button', { class: 'btn block', on: { click: () => startLesson(a.lesson) } }, 'Урок по теме: ' + C.L[a.lesson].title) : null,
-      askBtn('Вопрос по статье ' + a.num, () => askArticle(a), 'btn block'),
-      h('a', { class: 'btn block', href: C.course.officialUrl, target: '_blank', rel: 'noopener' }, 'Открыть официальный текст ↗'),
+      askBtn('Вопрос по статье ' + artNo(a), () => askArticle(a), 'btn block'),
+      h('a', { class: 'btn block', href: a.officialUrl || C.course.officialUrl, target: '_blank', rel: 'noopener' }, 'Открыть официальный текст ↗'),
       h('button', { class: 'btn ghost block', on: { click: () => { S.bookmarks = bm ? S.bookmarks.filter(x => x !== num) : [...S.bookmarks, num]; save(); render(); } } }, bm ? '★ Убрать из закладок' : '☆ В закладки')),
-    h('p', { class: 'muted small', style: 'margin-top:16px' }, 'Пометки «сверено» относятся к проверке по открытым источникам 27.11.2026. Для работы опирайтесь на официальную публикацию.'));
+    h('p', { class: 'muted small', style: 'margin-top:16px' }, 'Пометки показывают, насколько текст сверен с официальным: «изложение» — это пересказ, а не дословный текст. Для работы опирайтесь на официальную публикацию (дата проверки курса: ' + C.course.lawCheckedAt + ').'));
 }
 
 /* ---------- профиль ---------- */
@@ -480,8 +529,11 @@ async function boot() {
   render();
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     const hadCtl = !!navigator.serviceWorker.controller; let reloading = false;
+    const offer = w => toast('Вышла новая версия приложения', { label: 'Обновить', fn: () => w.postMessage('SKIP_WAITING') });
     navigator.serviceWorker.register('sw.js').then(reg => {
-      reg.addEventListener('updatefound', () => { const nw = reg.installing; if (nw) nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('Вышла новая версия приложения', { label: 'Обновить', fn: () => nw.postMessage('SKIP_WAITING') }); }); });
+      reg.addEventListener('updatefound', () => { const nw = reg.installing; if (nw) nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) offer(nw); }); });
+      if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);   // обновление скачано в прошлый раз, но не применено
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => { /* нет сети */ }); });
     }).catch(() => { /* без офлайна, но приложение работает */ });
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtl && !reloading) { reloading = true; location.reload(); } });
   }
