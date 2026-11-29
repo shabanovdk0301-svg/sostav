@@ -154,7 +154,7 @@ const askArticle = a => a.code
 const askJur = () => {
   const J = C.J, fmt = it => it.n + (it.part ? ' (' + it.part + ')' : '');
   const direct = J.direct.flatMap(g => g.items).map(fmt).join(', ');
-  return `${HEAD()}\nПроверь по действующей редакции ст. 151 УПК РФ перечни подследственности следователей ФСБ и скажи, какие статьи или части в них изменились (приведи подтверждающий текст). В приложении (${J.edition}) записано так.\nП. 2 ч. 2 (прямая): ${direct}.\nЧ. 4 (по лицу): ${J.person.items.map(fmt).join(', ')}.\nЧ. 5 (альтернативная): ${J.alt.list}.\n${TAIL}`;
+  return `${HEAD()}\nПроверь по действующей редакции ст. 151 УПК РФ перечни подследственности следователей ФСБ и дознавателей пограничных органов ФСБ и скажи, какие статьи или части в них изменились (приведи подтверждающий текст). В приложении (${J.edition}) записано так.\nП. 2 ч. 2 (прямая): ${direct}.\nЧ. 4 (по лицу): ${J.person.items.map(fmt).join(', ')}.\nЧ. 3 п. 3 (дознание пограничных органов ФСБ): ${J.border ? J.border.items.map(fmt).join(', ') : ''}.\nЧ. 5 (альтернативная): ${J.alt.list}.\n${TAIL}`;
 };
 const askUpdate = () => `${HEAD()}\nПроверь, не менялись ли с ${C.course.lawCheckedAt} статьи, которые есть в моём курсе: ${C.course.articles.map(a => a.short || ('ст. ' + a.num + ' УК')).join(', ')}. Если менялись — перечисли, что именно, и что нужно поправить в курсе. Отдельно сверь пункты, которые в приложении помечены «требует сверки».`;
 function openAsk(title, text) {
@@ -415,6 +415,14 @@ function drawJur(list, q) {
   if (pItems.length || (!q)) {
     sec(P.title); list.append(h('p', { class: 'muted small', style: 'margin:0 0 8px' }, P.text));
     if (pItems.length) { shown += pItems.length; list.append(h('div', { class: 'card jgroup' }, pItems.map(row))); }
+  }
+  if (J.border) {
+    const B = J.border, bItems = B.items.filter(it => hit(it.n, it.t, 'дознание пограничные границ'));
+    if (bItems.length || !q) {
+      sec(B.title); list.append(h('p', { class: 'muted small', style: 'margin:0 0 8px' }, B.text));
+      if (bItems.length) { shown += bItems.length; list.append(h('div', { class: 'card jgroup' }, bItems.map(row))); }
+      if (!q) list.append(h('p', { class: 'muted small' }, B.note));
+    }
   }
   const Al = J.alt, aItems = Al.list.split(';').map(x => x.trim()).filter(Boolean).filter(x => hit(x, 'альтернативная'));
   if (aItems.length || !q) {

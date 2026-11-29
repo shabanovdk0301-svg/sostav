@@ -3,7 +3,7 @@
    дальше открывает их без интернета. course.json берётся из сети, если она есть (так приходят обновления курса),
    а без сети — из памяти.
    ВАЖНО: при изменении app.js / app.css / index.html увеличьте номер в VERSION — тогда телефон скачает новую версию. */
-const VERSION = 'sostav-0.2.0-3';
+const VERSION = 'sostav-0.3.0-1';
 const ASSETS = ['./', 'index.html', 'app.css', 'app.js', 'config.js', 'course.json', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 
