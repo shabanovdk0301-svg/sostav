@@ -6,6 +6,34 @@
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content_b as B
+from groups import g_terror, g_border, g_contraband
+
+# --- уроки «по статьям» (tools/groups/g_*.py), собираются в модули
+_G = [g_terror, g_border, g_contraband]
+_LES = {l["id"]: l for g in _G for l in g.LESSONS}
+
+
+def _mod(id, title, blurb, nums):
+    return {"id": id, "title": title, "blurb": blurb,
+            "lessons": [_LES["f-" + n.replace(".", "_")] for n in nums]}
+
+
+MODULES_F = [
+    _mod("b3", "Терроризм (ст. 205–205.6)",
+         "Террористический акт, содействие, пропаганда, обучение, сообщество, организация, несообщение. Подследственность ФСБ по каждой статье.",
+         ["205", "205.1", "205.2", "205.3", "205.4", "205.5", "205.6"]),
+    _mod("b7", "Государственная граница и миграция",
+         "Незаконное пересечение границы, изменение границы, организация незаконной миграции. Дознание пограничных органов ФСБ.",
+         ["322", "323", "322.1"]),
+    _mod("b8", "Контрабанда",
+         "Контрабанда денег, оружия и опасных веществ, наркотиков: части статей, предметы, подследственность ФСБ, пограничных и таможенных органов.",
+         ["200.1", "226.1", "229.1"]),
+    _mod("b9", "Природные ресурсы: дознание пограничных органов ФСБ",
+         "Шельф и исключительная экономическая зона, водные биоресурсы, особо ценные животные, растения и грибы.",
+         ["253", "256", "258.1", "260.1"]),
+]
+ARTICLES_F = [a for g in _G for a in g.ARTICLES]
+GLOSSARY_F = [t for g in _G for t in g.GLOSSARY]
 
 ELS = ["Объект", "Объективная сторона", "Субъект", "Субъективная сторона"]
 OFFICIAL = "https://www.consultant.ru/document/cons_doc_LAW_10699/"
@@ -206,13 +234,13 @@ GLOSSARY = [
 ]
 
 course = {
-    "version": "0.3.0",
+    "version": "0.4.0",
     "lawEdition": "УК РФ: тексты статей сверены по открытым источникам 27–28.11.2026 (часть статей дана в изложении); редакция УК РФ на сайте КонсультантПлюс — от 04.08.2026. УПК РФ, ст. 151: перечни сверены по двум источникам, статья менялась 26.07.2026",
-    "lawCheckedAt": "2026-11-29",
+    "lawCheckedAt": "2026-11-30",
     "officialUrl": OFFICIAL,
-    "modules": [{"id": "a1", "title": "Основы: преступление и его состав", "blurb": "Как отличить преступление от плохого поступка и разобрать любое деяние на четыре элемента.", "lessons": [L1, L2, L3, L4]}] + B.MODULES_B,
-    "articles": ARTICLES + B.ARTICLES_B,
-    "glossary": GLOSSARY + B.GLOSSARY_B,
+    "modules": [{"id": "a1", "title": "Основы: преступление и его состав", "blurb": "Как отличить преступление от плохого поступка и разобрать любое деяние на четыре элемента.", "lessons": [L1, L2, L3, L4]}] + B.MODULES_B + MODULES_F,
+    "articles": ARTICLES + B.ARTICLES_B + ARTICLES_F,
+    "glossary": GLOSSARY + B.GLOSSARY_B + GLOSSARY_F,
     "jurisdiction": B.JURISDICTION,
 }
 
@@ -222,6 +250,8 @@ with open(out, "w", encoding="utf-8") as f:
 n_q = sum(1 for m in course["modules"] for l in m["lessons"] for s in l["steps"] if s["t"] in ("choice", "casus"))
 ids = [s["id"] for m in course["modules"] for l in m["lessons"] for s in l["steps"] if "id" in s]
 assert len(ids) == len(set(ids)), "duplicate ids"
+terms = [g["term"] for g in course["glossary"]]
+assert len(terms) == len(set(terms)), "duplicate glossary terms"
 nums = [a["num"] for a in course["articles"]]
 assert len(nums) == len(set(nums)), "duplicate article keys"
 lids = [l["id"] for m in course["modules"] for l in m["lessons"]]
