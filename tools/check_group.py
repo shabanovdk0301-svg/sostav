@@ -20,9 +20,10 @@ for L in LESSONS:
     if len(L["articles"]) < 1 or any(a not in nums for a in L["articles"]):
         errs.append("%s: статья из articles нет в ARTICLES" % L["id"])
     kinds = [s["t"] for s in L["steps"]]
-    if kinds.count("elements") != 1:
+    GEN = getattr(m, "GENERAL", False)
+    if not GEN and kinds.count("elements") != 1:
         errs.append("%s: нужен ровно один шаг elements" % L["id"])
-    if not any(s.get("label") == "Собери состав" for s in qs):
+    if not GEN and not any(s.get("label") == "Собери состав" for s in qs):
         warns.append("%s: нет вопроса «Собери состав»" % L["id"])
     if not any(s["t"] == "casus" for s in qs):
         warns.append("%s: нет казуса" % L["id"])
