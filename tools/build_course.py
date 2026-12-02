@@ -6,10 +6,10 @@
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content_b as B
-from groups import g_terror, g_border, g_contraband, g_sabotage, g_statehood, g_secret, g_weapons
+from groups import g_terror, g_border, g_contraband, g_sabotage, g_statehood, g_secret, g_weapons, g_infra, g_intl
 
 # --- уроки «по статьям» (tools/groups/g_*.py), собираются в модули
-_G = [g_terror, g_border, g_contraband, g_sabotage, g_statehood, g_secret, g_weapons]
+_G = [g_terror, g_border, g_contraband, g_sabotage, g_statehood, g_secret, g_weapons, g_infra, g_intl]
 _LES = {l["id"]: l for g in _G for l in g.LESSONS}
 
 
@@ -40,6 +40,12 @@ MODULES_F = [
     _mod("b9", "Природные ресурсы: дознание пограничных органов ФСБ",
          "Шельф и исключительная экономическая зона, водные биоресурсы, особо ценные животные, растения и грибы.",
          ["253", "256", "258.1", "260.1"]),
+    _mod("b10", "Защищённость объектов и критическая инфраструктура",
+         "Нарушение требований безопасности объектов ТЭК, антитеррористической защищённости объектов, воздействие на критическую информационную инфраструктуру.",
+         ["217.1", "217.3", "274.1"]),
+    _mod("b11", "Международные составы",
+         "Оружие массового поражения, наёмничество, акт международного терроризма: прямая подследственность ФСБ.",
+         ["355", "359", "361"]),
 ]
 # дополнения к модулю b2 (государственная безопасность): порядок уроков — по номерам статей
 _B2_EXTRA = {"b2-l1": ["f-275_1"], "b2-l2": ["f-276_1"], "b2-l3": ["f-283_1", "f-283_2", "f-284"]}
@@ -252,9 +258,9 @@ GLOSSARY = [
 ]
 
 course = {
-    "version": "0.5.0",
+    "version": "0.6.0",
     "lawEdition": "УК РФ: тексты статей сверены по открытым источникам 27–28.11.2026 (часть статей дана в изложении); редакция УК РФ на сайте КонсультантПлюс — от 04.08.2026. УПК РФ, ст. 151: перечни сверены по двум источникам, статья менялась 26.07.2026",
-    "lawCheckedAt": "2026-12-01",
+    "lawCheckedAt": "2026-12-02",
     "officialUrl": OFFICIAL,
     "modules": [{"id": "a1", "title": "Основы: преступление и его состав", "blurb": "Как отличить преступление от плохого поступка и разобрать любое деяние на четыре элемента.", "lessons": [L1, L2, L3, L4]}] + B.MODULES_B + MODULES_F,
     "articles": ARTICLES + B.ARTICLES_B + ARTICLES_F,
