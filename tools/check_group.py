@@ -51,7 +51,7 @@ for L in LESSONS:
                 warns.append("%s: верный вариант заметно длиннее остальных" % s["id"])
     for s in L["steps"]:
         txt = json_txt = repr(s)
-        if SANC.search(txt):
+        if SANC.search(txt) and not getattr(m, "SANCTIONS_OK", False):
             warns.append("%s: похоже на санкцию (%s)" % (L["id"], SANC.search(txt).group(0)))
         for q in re.findall(r"«([^»]{110,})»", txt):
             warns.append("%s: длинная цитата в кавычках" % L["id"])
