@@ -7,7 +7,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content_b as B
 from groups import g_terror, g_border, g_contraband, g_sabotage, g_statehood, g_secret, g_weapons, g_infra, g_intl
-from groups import g_a3, g_a4, g_a5, g_a6, g_a6b
+from groups import g_a0, g_a3, g_a4, g_a5, g_a6, g_a6b
 
 # --- уроки «по статьям» (tools/groups/g_*.py), собираются в модули
 _G = [g_terror, g_border, g_contraband, g_sabotage, g_statehood, g_secret, g_weapons, g_infra, g_intl]
@@ -58,8 +58,11 @@ for l in _b2["lessons"]:
 _b2["lessons"] = _new
 _b2["blurb"] = "Государственная измена, шпионаж, сотрудничество с иностранцами, помощь противнику, государственная тайна: составы, отграничение, подследственность."
 # --- Общая часть УК (tools/groups/g_a*.py, GENERAL = True): уроки с id вида a3-l1
-_GEN = [g_a3, g_a4, g_a5, g_a6, g_a6b]
+_GEN = [g_a0, g_a3, g_a4, g_a5, g_a6, g_a6b]
 MODULES_A = [
+    {"id": "a0", "title": "Уголовный закон (ст. 1–13)",
+     "blurb": "Задачи и принципы УК, действие закона во времени и в пространстве, обратная сила, выдача лиц.",
+     "lessons": g_a0.LESSONS},
     {"id": "a3", "title": "Субъект и вина (ст. 20–28)",
      "blurb": "Возраст ответственности, вменяемость, умысел и неосторожность, невиновное причинение вреда.",
      "lessons": g_a3.LESSONS},
@@ -275,7 +278,7 @@ GLOSSARY = [
 ]
 
 course = {
-    "version": "0.10.0",
+    "version": "0.11.0",
     "lawEdition": "УК РФ: тексты статей сверены по открытым источникам 27.11–02.12.2026 (часть статей дана в изложении); редакция УК РФ на сайте КонсультантПлюс — от 04.08.2026. УПК РФ, ст. 151: перечни сверены по двум источникам, статья менялась 26.07.2026",
     "lawCheckedAt": "2026-12-02",
     "officialUrl": OFFICIAL,
