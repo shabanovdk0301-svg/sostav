@@ -7,7 +7,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content_b as B
 from groups import g_terror, g_border, g_contraband, g_sabotage, g_statehood, g_secret, g_weapons, g_infra, g_intl
-from groups import g_a0, g_a3, g_a4, g_a5, g_a6, g_a6b, g_a7, g_a7b
+from groups import g_a0, g_a3, g_a4, g_a5, g_a6, g_a6b, g_a7, g_a7b, g_a8
 
 # --- уроки «по статьям» (tools/groups/g_*.py), собираются в модули
 _G = [g_terror, g_border, g_contraband, g_sabotage, g_statehood, g_secret, g_weapons, g_infra, g_intl]
@@ -58,7 +58,7 @@ for l in _b2["lessons"]:
 _b2["lessons"] = _new
 _b2["blurb"] = "Государственная измена, шпионаж, сотрудничество с иностранцами, помощь противнику, государственная тайна: составы, отграничение, подследственность."
 # --- Общая часть УК (tools/groups/g_a*.py, GENERAL = True): уроки с id вида a3-l1
-_GEN = [g_a0, g_a3, g_a4, g_a5, g_a6, g_a6b, g_a7, g_a7b]
+_GEN = [g_a0, g_a3, g_a4, g_a5, g_a6, g_a6b, g_a7, g_a7b, g_a8]
 MODULES_A = [
     {"id": "a0", "title": "Уголовный закон (ст. 1–13)",
      "blurb": "Задачи и принципы УК, действие закона во времени и в пространстве, обратная сила, выдача лиц.",
@@ -78,6 +78,9 @@ MODULES_A = [
     {"id": "a7", "title": "Освобождение от ответственности и наказания (ст. 75–83)",
      "blurb": "Деятельное раскаяние, примирение, судебный штраф, специальные основания в составах ФСБ, сроки давности, УДО, замена наказания, болезнь, отсрочка, давность исполнения приговора.",
      "lessons": g_a7.LESSONS + g_a7b.LESSONS},
+    {"id": "a8", "title": "Совокупность, условное осуждение, судимость, конфискация",
+     "blurb": "Совокупность преступлений (ст. 17), условное осуждение (ст. 73), судимость и её погашение (ст. 86), конфискация имущества (ст. 104.1).",
+     "lessons": g_a8.LESSONS},
 ]
 ARTICLES_F = [a for g in _G + _GEN for a in g.ARTICLES]
 GLOSSARY_F = [t for g in _G + _GEN for t in g.GLOSSARY]
@@ -281,7 +284,7 @@ GLOSSARY = [
 ]
 
 course = {
-    "version": "0.13.0",
+    "version": "0.14.0",
     "lawEdition": "УК РФ: тексты статей сверены по открытым источникам 27.11–02.12.2026 (часть статей дана в изложении); редакция УК РФ на сайте КонсультантПлюс — от 04.08.2026. УПК РФ, ст. 151: перечни сверены по двум источникам, статья менялась 26.07.2026",
     "lawCheckedAt": "2026-12-02",
     "officialUrl": OFFICIAL,
