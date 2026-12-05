@@ -7,7 +7,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content_b as B
 from groups import g_terror, g_border, g_contraband, g_sabotage, g_statehood, g_secret, g_weapons, g_infra, g_intl
-from groups import g_a0, g_a3, g_a4, g_a5, g_a6, g_a6b, g_a6c, g_a6d, g_a6e, g_a7, g_a7b, g_a8, g_a9
+from groups import g_a0, g_a3, g_a4, g_a5, g_a6, g_a6b, g_a6c, g_a6d, g_a6e, g_a7, g_a7b, g_a8, g_a9, g_a9b
 
 # --- уроки «по статьям» (tools/groups/g_*.py), собираются в модули
 _G = [g_terror, g_border, g_contraband, g_sabotage, g_statehood, g_secret, g_weapons, g_infra, g_intl]
@@ -58,7 +58,7 @@ for l in _b2["lessons"]:
 _b2["lessons"] = _new
 _b2["blurb"] = "Государственная измена, шпионаж, сотрудничество с иностранцами, помощь противнику, государственная тайна: составы, отграничение, подследственность."
 # --- Общая часть УК (tools/groups/g_a*.py, GENERAL = True): уроки с id вида a3-l1
-_GEN = [g_a0, g_a3, g_a4, g_a5, g_a6, g_a6b, g_a6c, g_a6d, g_a6e, g_a7, g_a7b, g_a8, g_a9]
+_GEN = [g_a0, g_a3, g_a4, g_a5, g_a6, g_a6b, g_a6c, g_a6d, g_a6e, g_a7, g_a7b, g_a8, g_a9, g_a9b]
 MODULES_A = [
     {"id": "a0", "title": "Уголовный закон (ст. 1–13)",
      "blurb": "Задачи и принципы УК, действие закона во времени и в пространстве, обратная сила, выдача лиц.",
@@ -82,8 +82,8 @@ MODULES_A = [
      "blurb": "Совокупность преступлений (ст. 17), условное осуждение (ст. 73), продление и отмена условного осуждения (ст. 74), судимость и её погашение (ст. 86), конфискация имущества (ст. 104.1).",
      "lessons": g_a8.LESSONS},
     {"id": "a9", "title": "Несовершеннолетние (ст. 87–96)",
-     "blurb": "Кто такой несовершеннолетний (ст. 87), какие наказания и в каких пределах им назначаются (ст. 88), что учитывает суд (ст. 89).",
-     "lessons": g_a9.LESSONS},
+     "blurb": "Кто такой несовершеннолетний (ст. 87), какие наказания и в каких пределах им назначаются (ст. 88), что учитывает суд (ст. 89), принудительные меры воспитательного воздействия (ст. 90, 91), освобождение от наказания и СУВУЗТ (ст. 92), УДО и сроки давности (ст. 93, 94).",
+     "lessons": g_a9.LESSONS + g_a9b.LESSONS},
 ]
 ARTICLES_F = [a for g in _G + _GEN for a in g.ARTICLES]
 GLOSSARY_F = [t for g in _G + _GEN for t in g.GLOSSARY]
@@ -287,7 +287,7 @@ GLOSSARY = [
 ]
 
 course = {
-    "version": "0.17.0",
+    "version": "0.18.0",
     "lawEdition": "УК РФ: тексты статей сверены по открытым источникам 27.11–02.12.2026 (часть статей дана в изложении); редакция УК РФ на сайте КонсультантПлюс — от 04.08.2026. УПК РФ, ст. 151: перечни сверены по двум источникам, статья менялась 26.07.2026",
     "lawCheckedAt": "2026-12-02",
     "officialUrl": OFFICIAL,
