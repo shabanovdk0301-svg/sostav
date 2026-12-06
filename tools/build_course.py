@@ -7,7 +7,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content_b as B
 from groups import g_terror, g_border, g_contraband, g_sabotage, g_statehood, g_secret, g_weapons, g_infra, g_intl
-from groups import g_a0, g_a3, g_a4, g_a5, g_a6, g_a6b, g_a6c, g_a6d, g_a6e, g_a7, g_a7b, g_a8, g_a9, g_a9b, g_a9c, g_a10, g_a10b
+from groups import g_a0, g_a3, g_a4, g_a5, g_a6, g_a6b, g_a6c, g_a6d, g_a6e, g_a7, g_a7b, g_a8, g_a9, g_a9b, g_a9c, g_a10, g_a10b, g_a10c
 
 # --- уроки «по статьям» (tools/groups/g_*.py), собираются в модули
 _G = [g_terror, g_border, g_contraband, g_sabotage, g_statehood, g_secret, g_weapons, g_infra, g_intl]
@@ -58,7 +58,7 @@ for l in _b2["lessons"]:
 _b2["lessons"] = _new
 _b2["blurb"] = "Государственная измена, шпионаж, сотрудничество с иностранцами, помощь противнику, государственная тайна: составы, отграничение, подследственность."
 # --- Общая часть УК (tools/groups/g_a*.py, GENERAL = True): уроки с id вида a3-l1
-_GEN = [g_a0, g_a3, g_a4, g_a5, g_a6, g_a6b, g_a6c, g_a6d, g_a6e, g_a7, g_a7b, g_a8, g_a9, g_a9b, g_a9c, g_a10, g_a10b]
+_GEN = [g_a0, g_a3, g_a4, g_a5, g_a6, g_a6b, g_a6c, g_a6d, g_a6e, g_a7, g_a7b, g_a8, g_a9, g_a9b, g_a9c, g_a10, g_a10b, g_a10c]
 MODULES_A = [
     {"id": "a0", "title": "Уголовный закон (ст. 1–13)",
      "blurb": "Задачи и принципы УК, действие закона во времени и в пространстве, обратная сила, выдача лиц.",
@@ -85,8 +85,8 @@ MODULES_A = [
      "blurb": "Кто такой несовершеннолетний (ст. 87), какие наказания и в каких пределах им назначаются (ст. 88), что учитывает суд (ст. 89), принудительные меры воспитательного воздействия (ст. 90, 91), освобождение от наказания и СУВУЗТ (ст. 92), УДО и сроки давности (ст. 93, 94), судимость (ст. 95), лица 18–20 лет (ст. 96).",
      "lessons": g_a9.LESSONS + g_a9b.LESSONS + g_a9c.LESSONS},
     {"id": "a10", "title": "Принудительные меры медицинского характера (ст. 97–104)",
-     "blurb": "Основания применения принудительных мер медицинского характера (ст. 97) и их цели (ст. 98), виды мер и амбулаторное лечение (ст. 99, 100), принудительное лечение в стационаре (ст. 101).",
-     "lessons": g_a10.LESSONS + g_a10b.LESSONS},
+     "blurb": "Основания применения принудительных мер медицинского характера (ст. 97) и их цели (ст. 98), виды мер и амбулаторное лечение (ст. 99, 100), принудительное лечение в стационаре (ст. 101), продление, изменение и прекращение мер (ст. 102), зачёт времени (ст. 103), меры вместе с наказанием (ст. 104).",
+     "lessons": g_a10.LESSONS + g_a10b.LESSONS + g_a10c.LESSONS},
 ]
 ARTICLES_F = [a for g in _G + _GEN for a in g.ARTICLES]
 GLOSSARY_F = [t for g in _G + _GEN for t in g.GLOSSARY]
@@ -290,7 +290,7 @@ GLOSSARY = [
 ]
 
 course = {
-    "version": "0.20.0",
+    "version": "0.21.0",
     "lawEdition": "УК РФ: тексты статей сверены по открытым источникам 27.11–02.12.2026 (часть статей дана в изложении); редакция УК РФ на сайте КонсультантПлюс — от 04.08.2026. УПК РФ, ст. 151: перечни сверены по двум источникам, статья менялась 26.07.2026",
     "lawCheckedAt": "2026-12-02",
     "officialUrl": OFFICIAL,
