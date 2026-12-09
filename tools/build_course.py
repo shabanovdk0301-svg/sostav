@@ -6,11 +6,11 @@
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content_b as B
-from groups import g_terror, g_border, g_contraband, g_sabotage, g_statehood, g_secret, g_weapons, g_infra, g_intl
+from groups import g_terror, g_border, g_contraband, g_sabotage, g_statehood, g_secret, g_weapons, g_infra, g_intl, g_life
 from groups import g_a0, g_a3, g_a3b, g_a4, g_a5, g_a6, g_a6b, g_a6c, g_a6d, g_a6e, g_a6f, g_a6g, g_a7, g_a7b, g_a7c, g_a7d, g_a8, g_a8b, g_a9, g_a9b, g_a9c, g_a10, g_a10b, g_a10c
 
 # --- уроки «по статьям» (tools/groups/g_*.py), собираются в модули
-_G = [g_terror, g_border, g_contraband, g_sabotage, g_statehood, g_secret, g_weapons, g_infra, g_intl]
+_G = [g_terror, g_border, g_contraband, g_sabotage, g_statehood, g_secret, g_weapons, g_infra, g_intl, g_life]
 _LES = {l["id"]: l for g in _G for l in g.LESSONS}
 
 
@@ -47,6 +47,9 @@ MODULES_F = [
     _mod("b11", "Международные составы",
          "Оружие массового поражения, наёмничество, акт международного терроризма: прямая подследственность ФСБ.",
          ["355", "359", "361"]),
+    _mod("b12", "Преступления против жизни и здоровья (ст. 105–125)",
+         "Убийство и смягчённые составы (ст. 105–108), смерть по неосторожности (ст. 109). Подследственность: следователи СК; остальные статьи главы 16 добавляются по мере выпуска.",
+         ["105", "106", "107", "108", "109"]),
 ]
 # дополнения к модулю b2 (государственная безопасность): порядок уроков — по номерам статей
 _B2_EXTRA = {"b2-l1": ["f-275_1"], "b2-l2": ["f-276_1"], "b2-l3": ["f-283_1", "f-283_2", "f-284"]}
@@ -296,9 +299,9 @@ GLOSSARY = [
 ]
 
 course = {
-    "version": "0.25.0",
-    "lawEdition": "УК РФ: тексты статей сверены по открытым источникам 27.11–02.12.2026 (часть статей дана в изложении); редакция УК РФ на сайте КонсультантПлюс — от 04.08.2026. УПК РФ, ст. 151: перечни сверены по двум источникам, статья менялась 26.07.2026",
-    "lawCheckedAt": "2026-12-02",
+    "version": "0.26.0",
+    "lawEdition": "УК РФ: тексты статей сверены по открытым источникам 27.11–09.12.2026 (часть статей дана в изложении); редакция УК РФ на сайте КонсультантПлюс — от 04.08.2026. УПК РФ, ст. 151: перечни сверены по двум источникам, статья менялась 26.07.2026",
+    "lawCheckedAt": "2026-12-09",
     "officialUrl": OFFICIAL,
     "modules": [{"id": "a1", "title": "Основы: преступление и его состав", "blurb": "Как отличить преступление от плохого поступка и разобрать любое деяние на четыре элемента.", "lessons": [L1, L2, L3, L4]}] + MODULES_A + B.MODULES_B + MODULES_F,
     "articles": ARTICLES + B.ARTICLES_B + ARTICLES_F,
